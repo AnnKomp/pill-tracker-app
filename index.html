@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang='ru'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
+<title>Мои таблетки</title>
+<link rel='manifest' href='manifest.json'>
+<meta name='theme-color' content='#6d4fd8'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='apple-mobile-web-app-title' content='Таблетки'>
+<link rel='icon' href='icon.svg' type='image/svg+xml'>
+<link rel='apple-touch-icon' href='icon.svg'>
+<style>
+:root{--bg:#f3f0fb;--card:#fff;--text:#1f1a33;--muted:#7a7391;--p:#7c5cd6;--p2:#5a3fc0;--ok:#2fb565;--warn:#e5484d;--line:#e8e3f5}
+@media(prefers-color-scheme:dark){:root{--bg:#14111f;--card:#201b33;--text:#f0ecfb;--muted:#9a93b3;--line:#322b4d}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:calc(28px + env(safe-area-inset-top)) 22px 90px;border-radius:0 0 32px 32px}
+header .wrap{padding:0}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.85;text-transform:capitalize}
+.wrap{max-width:440px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px #4b32a01a}
+.hero{margin-top:-64px;text-align:center}
+.ring{width:190px;height:190px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:conic-gradient(var(--c,var(--p)) calc(var(--pct,0)*1%),var(--line) 0);transition:background .4s}
+.ring>div{width:156px;height:156px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.ring b{font-size:44px;line-height:1}
+.ring span{color:var(--muted);font-size:13px;margin-top:4px}
+#status{font-weight:600;margin-bottom:16px}
+button{font:inherit;border:0;cursor:pointer;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.97)}
+.take{width:100%;padding:18px;border-radius:18px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 8px 20px #7c5cd655}
+.take.done{background:var(--ok);box-shadow:0 8px 20px #2fb56555;cursor:default}
+.link{background:none;color:var(--muted);margin-top:12px;font-size:14px;padding:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.tile{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 24px #4b32a01a}
+.tile small{color:var(--muted);display:block;margin-bottom:6px}
+.tile b{font-size:34px}
+.runout{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:16px;color:var(--muted);box-shadow:0 6px 24px #4b32a01a}
+.alert{display:none;background:var(--warn);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:16px;font-weight:700}
+.alert.show{display:block}
+h3{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+input{font:inherit;width:100%;padding:12px 14px;margin-top:4px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.save{width:100%;margin-top:16px;padding:14px;border-radius:14px;background:var(--p);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px}
+.chip i{font-style:normal;color:var(--ok);font-weight:700}
+details summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none}
+details summary::after{content:' ▾';color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class='wrap'><h1>💊 Мои таблетки</h1><p id='date'></p></div></header>
+<div class='wrap'>
+  <div class='card hero'>
+    <div class='ring' id='ring'><div><b id='taken'>0/1</b><span>сегодня</span></div></div>
+    <div id='status'></div>
+    <button class='take' id='takeBtn'>Выпила</button>
+    <button class='link' id='undoBtn'>Отменить отметку</button>
+  </div>
+
+  <div class='grid'>
+    <div class='tile'><small>Осталось таблеток</small><b id='left'>0</b></div>
+    <div class='tile'><small>Хватит дней</small><b id='days'>0</b></div>
+  </div>
+  <div class='runout' id='runout'></div>
+  <div class='alert' id='alert'>⚠️ Пора в аптеку!</div>
+
+  <div class='card'>
+    <details>
+      <summary>Настройки</summary>
+      <label>Таблеток в упаковке сейчас</label>
+      <input type='number' id='stock' min='0' inputmode='numeric'>
+      <label>Таблеток в день</label>
+      <input type='number' id='perDay' min='1' inputmode='numeric'>
+      <label>Напомнить за (дней до конца)</label>
+      <input type='number' id='warnDays' min='1' inputmode='numeric'>
+      <button class='save' id='save'>Сохранить</button>
+    </details>
+  </div>
+
+  <div class='card'>
+    <h3>История</h3>
+    <div class='chips' id='history'></div>
+  </div>
+</div>
+
+<script>
+const KEY='pills-v1';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('sv');
+let s=Object.assign({stock:30,perDay:1,warnDays:5,log:{}},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
+
+function render(){
+  const taken=s.log[today()]||0;
+  const done=taken>=s.perDay;
+  const pct=Math.min(100,taken/s.perDay*100);
+  $('ring').style.setProperty('--pct',pct);
+  $('ring').style.setProperty('--c',done?'var(--ok)':'var(--p)');
+  $('taken').textContent=taken+'/'+s.perDay;
+  $('status').textContent=done?'Сегодня всё выпито ✅':'Ещё не выпито ⏳';
+  $('takeBtn').textContent=done?'Выпито ✓':'Выпила';
+  $('takeBtn').classList.toggle('done',done);
+  $('left').textContent=s.stock;
+  const days=Math.floor(s.stock/s.perDay);
+  $('days').textContent=days;
+  const end=new Date(); end.setDate(end.getDate()+days);
+  $('runout').textContent='Таблетки закончатся примерно '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  $('alert').classList.toggle('show',days<=s.warnDays);
+  $('date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+  $('stock').value=s.stock;
+  $('perDay').value=s.perDay;
+  $('warnDays').value=s.warnDays;
+  const dates=Object.keys(s.log).sort().reverse().slice(0,14);
+  $('history').innerHTML=dates.map(d=>'<div class="chip">'+d.slice(5).split('-').reverse().join('.')+' <i>'+s.log[d]+'×</i></div>').join('')||'<span class="chip">Пока пусто</span>';
+}
+$('takeBtn').onclick=()=>{
+  if((s.log[today()]||0)>=s.perDay) return;
+  if(s.stock<=0) return alert('Таблетки закончились!');
+  s.log[today()]=(s.log[today()]||0)+1; s.stock--; save(); render();
+  if(navigator.vibrate) navigator.vibrate(30);
+};
+$('undoBtn').onclick=()=>{
+  if(s.log[today()]>0){s.log[today()]--; s.stock++; save(); render();}
+};
+$('save').onclick=()=>{
+  s.stock=Math.max(0,+$('stock').value||0);
+  s.perDay=Math.max(1,+$('perDay').value||1);
+  s.warnDays=Math.max(1,+$('warnDays').value||1);
+  save(); render();
+};
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+}
+</script>
+</body>
+</html>
