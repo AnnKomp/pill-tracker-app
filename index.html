@@ -5,71 +5,82 @@
 <meta name='viewport' content='width=device-width, initial-scale=1, viewport-fit=cover'>
 <title>Мои таблетки</title>
 <link rel='manifest' href='manifest.json'>
-<meta name='theme-color' content='#6d4fd8'>
+<meta name='theme-color' content='#8b72c9'>
 <meta name='apple-mobile-web-app-capable' content='yes'>
 <meta name='apple-mobile-web-app-title' content='Таблетки'>
 <link rel='icon' href='icon.svg' type='image/svg+xml'>
 <link rel='apple-touch-icon' href='icon.svg'>
 <style>
-:root{--bg:#f3f0fb;--card:#fff;--text:#1f1a33;--muted:#7a7391;--p:#7c5cd6;--p2:#5a3fc0;--ok:#2fb565;--warn:#e5484d;--line:#e8e3f5}
-@media(prefers-color-scheme:dark){:root{--bg:#14111f;--card:#201b33;--text:#f0ecfb;--muted:#9a93b3;--line:#322b4d}}
+:root{--bg1:#efe9fa;--bg2:#e7dff6;--panel:#f8f4ff;--panel2:#ebe3fa;--frame:#cdbcf0;--edge:#5b4a8f;--drop:#3c2f6655;--hi:#ffffffcc;--lo:#d5c8f0;--text:#3b2f63;--muted:#7d70a6;--p:#9b7fe0;--ok:#6bbf6a;--warn:#e0707a;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root{--bg1:#1d1730;--bg2:#251d3d;--panel:#2f2650;--panel2:#241c40;--frame:#54448c;--edge:#120d22;--drop:#00000066;--hi:#ffffff1a;--lo:#00000033;--text:#f1eaff;--muted:#aa9fd0;--p:#8266d4}}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(40px + env(safe-area-inset-bottom))}
-header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:calc(28px + env(safe-area-inset-top)) 22px 90px;border-radius:0 0 32px 32px}
-header .wrap{padding:0}
-header h1{margin:0;font-size:26px}
-header p{margin:6px 0 0;opacity:.85;text-transform:capitalize}
-.wrap{max-width:440px;margin:0 auto;padding:0 16px}
-.card{background:var(--card);border-radius:24px;padding:22px;margin-bottom:16px;box-shadow:0 6px 24px #4b32a01a}
-.hero{margin-top:-64px;text-align:center}
-.ring{width:190px;height:190px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:conic-gradient(var(--c,var(--p)) calc(var(--pct,0)*1%),var(--line) 0);transition:background .4s}
-.ring>div{width:156px;height:156px;border-radius:50%;background:var(--card);display:grid;place-content:center}
-.ring b{font-size:44px;line-height:1}
-.ring span{color:var(--muted);font-size:13px;margin-top:4px}
-#status{font-weight:600;margin-bottom:16px}
-button{font:inherit;border:0;cursor:pointer;transition:transform .1s,opacity .2s}
-button:active{transform:scale(.97)}
-.take{width:100%;padding:18px;border-radius:18px;font-size:19px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 8px 20px #7c5cd655}
-.take.done{background:var(--ok);box-shadow:0 8px 20px #2fb56555;cursor:default}
-.link{background:none;color:var(--muted);margin-top:12px;font-size:14px;padding:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.tile{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 24px #4b32a01a}
-.tile small{color:var(--muted);display:block;margin-bottom:6px}
-.tile b{font-size:34px}
-.runout{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:16px;color:var(--muted);line-height:1.5;box-shadow:0 6px 24px #4b32a01a}
-.box{width:100%;padding:16px;border-radius:18px;margin-bottom:16px;font-weight:700;color:var(--p);background:var(--card);border:2px dashed var(--p)}
-.alert{display:none;background:var(--warn);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:16px;font-weight:700}
+body{margin:0;min-height:100vh;font-family:'Courier New',ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.3px;color:var(--text);background:conic-gradient(var(--bg1) 25%,var(--bg2) 0 50%,var(--bg1) 0 75%,var(--bg2) 0) 0 0/56px 56px;padding:calc(24px + env(safe-area-inset-top)) 0 calc(48px + env(safe-area-inset-bottom))}
+.wrap{max-width:440px;margin:0 auto;padding:0 24px}
+.panel{position:relative;background:var(--panel);border:4px solid var(--edge);outline:4px solid var(--frame);box-shadow:inset 4px 4px 0 var(--hi),inset -4px -4px 0 var(--lo),0 0 0 8px var(--edge),0 8px 0 8px var(--drop);padding:20px;margin:0 8px 36px}
+.sign{text-align:center;background:var(--frame);margin-bottom:40px}
+.sign h1{margin:0;font-size:24px;text-shadow:2px 2px 0 var(--hi)}
+.sign p{margin:8px 0 0;color:var(--muted);text-transform:capitalize;font-size:14px}
+.sign::before,.sign::after{content:'';position:absolute;top:8px;width:8px;height:8px;background:var(--edge)}
+.sign::before{left:8px}.sign::after{right:8px}
+.hero{text-align:center}
+.hero.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.03)}}
+.label{font-size:13px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:12px}
+.slot{width:52px;height:52px;display:grid;place-items:center;font-size:26px;background:var(--panel2);border:4px solid var(--edge);box-shadow:inset 4px 4px 0 var(--lo)}
+.slot.full{background:var(--gold);box-shadow:inset 4px 4px 0 #fff8,inset -4px -4px 0 #0002}
+#taken{font-size:18px;margin-bottom:6px}
+#status{color:var(--muted);margin-bottom:18px;font-size:14px}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;font-size:17px;padding:16px;border:4px solid var(--edge);background:var(--p);color:#fff;text-shadow:2px 2px 0 var(--edge);box-shadow:inset 0 4px 0 #ffffff66,0 6px 0 var(--edge);margin-bottom:10px}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 4px 0 #ffffff66,0 2px 0 var(--edge)}
+.btn.done{background:var(--ok);cursor:default}
+.btn.alt{background:var(--gold);color:var(--edge);text-shadow:none;margin:0 8px 36px;width:calc(100% - 16px)}
+.link{background:none;border:0;color:var(--muted);font-size:13px;padding:8px;text-decoration:underline}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 8px 36px}
+.grid .panel{margin:0;padding:16px}
+.tile small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px;text-transform:uppercase}
+.tile b{font-size:34px;text-shadow:2px 2px 0 var(--hi)}
+.bar{height:20px;margin-top:12px;border:4px solid var(--edge);background:var(--panel2)}
+.fill{height:100%;background:repeating-linear-gradient(90deg,var(--ok) 0 8px,#8fd88e 8px 10px);transition:width .4s}
+.fill.low{background:repeating-linear-gradient(90deg,var(--warn) 0 8px,#f09aa1 8px 10px)}
+.runout{font-size:14px;line-height:1.6;color:var(--muted)}
+.alert{display:none;background:var(--warn);color:#fff;text-shadow:2px 2px 0 #0004;text-align:center}
 .alert.show{display:block}
-h3{margin:0 0 12px;font-size:17px}
-label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
-input{font:inherit;width:100%;padding:12px 14px;margin-top:4px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.save{width:100%;margin-top:16px;padding:14px;border-radius:14px;background:var(--p);color:#fff;font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px}
-.chip i{font-style:normal;color:var(--ok);font-weight:700}
-details summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none}
-details summary::after{content:' ▾';color:var(--muted)}
+h3{margin:0 0 14px;font-size:16px;text-transform:uppercase}
+label{display:block;font-size:12px;color:var(--muted);margin-top:14px;text-transform:uppercase}
+input{font:inherit;width:100%;padding:12px;margin-top:6px;border:4px solid var(--edge);border-radius:0;background:var(--panel2);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--panel2);border:4px solid var(--edge);padding:6px 10px;font-size:12px}
+.chip i{font-style:normal;color:var(--ok)}
+details summary{cursor:pointer;font-size:16px;text-transform:uppercase;list-style:none}
+details summary::after{content:' ▾'}
+.save{margin-top:20px;margin-bottom:6px}
 </style>
 </head>
 <body>
-<header><div class='wrap'><h1>💊 Мои таблетки</h1><p id='date'></p></div></header>
 <div class='wrap'>
-  <div class='card hero'>
-    <div class='ring' id='ring'><div><b id='taken'>0/4</b><span>таблеток сегодня</span></div></div>
+  <div class='panel sign'><h1>💊 Мои таблетки</h1><p id='date'></p></div>
+
+  <div class='panel hero' id='hero'>
+    <div class='label'>Сегодняшняя доза</div>
+    <div class='slots' id='slots'></div>
+    <div id='taken'>0 / 4</div>
     <div id='status'></div>
-    <button class='take' id='takeBtn'>Выпила</button>
+    <button class='btn' id='takeBtn'>Выпила</button>
     <button class='link' id='undoBtn'>Отменить отметку</button>
   </div>
 
   <div class='grid'>
-    <div class='tile'><small>Осталось таблеток</small><b id='left'>0</b></div>
-    <div class='tile'><small>Хватит дней</small><b id='days'>0</b></div>
+    <div class='panel tile'><small>📦 Запас</small><b id='left'>0</b><div class='bar'><div class='fill' id='fill'></div></div></div>
+    <div class='panel tile'><small>📅 Хватит дней</small><b id='days'>0</b></div>
   </div>
-  <div class='runout' id='runout'></div>
-  <div class='alert' id='alert'>⚠️ Пора в аптеку!</div>
-  <button class='box' id='addBox'>+ Добавить коробку</button>
 
-  <div class='card'>
+  <div class='panel runout' id='runout'></div>
+  <div class='panel alert' id='alert'>❗ Пора в аптеку!</div>
+  <button class='btn alt' id='addBox'>+ Добавить коробку</button>
+
+  <div class='panel'>
     <details>
       <summary>Настройки</summary>
       <label>Таблеток всего сейчас</label>
@@ -82,12 +93,12 @@ details summary::after{content:' ▾';color:var(--muted)}
       <input type='number' id='pack' min='1' inputmode='numeric'>
       <label>Напомнить за (дней до конца)</label>
       <input type='number' id='warnDays' min='1' inputmode='numeric'>
-      <button class='save' id='save'>Сохранить</button>
+      <button class='btn save' id='save'>Сохранить</button>
     </details>
   </div>
 
-  <div class='card'>
-    <h3>История</h3>
+  <div class='panel'>
+    <h3>Дневник</h3>
     <div class='chips' id='history'></div>
   </div>
 </div>
@@ -103,20 +114,22 @@ function render(){
   const taken=s.log[today()]||0;
   const rem=Math.max(0,s.perDay-taken);
   const done=rem===0;
-  const pct=Math.min(100,taken/s.perDay*100);
-  $('ring').style.setProperty('--pct',pct);
-  $('ring').style.setProperty('--c',done?'var(--ok)':'var(--p)');
-  $('taken').textContent=taken+'/'+s.perDay;
-  $('status').textContent=done?'Сегодня всё выпито ✅':'Ещё не выпито ⏳';
-  $('takeBtn').textContent=done?'Выпито ✓ ('+(s.perDay*s.mg)+' мг)':'Выпила '+rem+' табл. ('+(rem*s.mg)+' мг)';
+  let sl='';
+  for(let i=0;i<s.perDay;i++) sl+='<div class="slot'+(i<taken?' full':'')+'">'+(i<taken?'💊':'')+'</div>';
+  $('slots').innerHTML=sl;
+  $('taken').textContent=taken+' / '+s.perDay+' табл.';
+  $('status').textContent=done?'Доза на сегодня выпита ✅':'Ещё не выпито ⏳';
+  $('takeBtn').textContent=done?'Готово ✓ ('+(s.perDay*s.mg)+' мг)':'Выпила '+rem+' табл. ('+(rem*s.mg)+' мг)';
   $('takeBtn').classList.toggle('done',done);
   $('addBox').textContent='+ Добавить коробку ('+s.pack+' табл.)';
   $('left').textContent=s.stock;
   const days=Math.floor(s.stock/s.perDay);
   $('days').textContent=days;
+  $('fill').style.width=Math.min(100,s.stock/s.pack*100)+'%';
+  $('fill').classList.toggle('low',days<=s.warnDays);
   const end=new Date(); end.setDate(end.getDate()+days);
   const boxes=(s.stock/s.pack).toFixed(1).replace('.',',');
-  $('runout').innerHTML='Коробок: '+boxes+' (по '+s.pack+' табл.)<br>Таблетки закончатся примерно '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  $('runout').innerHTML='Коробок: '+boxes+' (по '+s.pack+' табл.)<br>Закончатся примерно '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
   $('alert').classList.toggle('show',days<=s.warnDays);
   $('date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   $('stock').value=s.stock;
@@ -125,13 +138,14 @@ function render(){
   $('pack').value=s.pack;
   $('warnDays').value=s.warnDays;
   const dates=Object.keys(s.log).sort().reverse().slice(0,14);
-  $('history').innerHTML=dates.map(d=>'<div class="chip">'+d.slice(5).split('-').reverse().join('.')+' <i>'+s.log[d]+' табл.</i></div>').join('')||'<span class="chip">Пока пусто</span>';
+  $('history').innerHTML=dates.map(d=>'<div class="chip">'+d.slice(5).split('-').reverse().join('.')+' <i>'+s.log[d]+'×</i></div>').join('')||'<span class="chip">Пока пусто</span>';
 }
+function pop(){const h=$('hero');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}
 $('takeBtn').onclick=()=>{
   const rem=s.perDay-(s.log[today()]||0);
   if(rem<=0) return;
   if(s.stock<rem) return alert('Не хватает таблеток: осталось '+s.stock+'. Добавьте коробку.');
-  s.log[today()]=(s.log[today()]||0)+rem; s.stock-=rem; save(); render();
+  s.log[today()]=(s.log[today()]||0)+rem; s.stock-=rem; save(); render(); pop();
   if(navigator.vibrate) navigator.vibrate(30);
 };
 $('undoBtn').onclick=()=>{
@@ -139,7 +153,7 @@ $('undoBtn').onclick=()=>{
   if(t>0){s.stock+=t; delete s.log[today()]; save(); render();}
 };
 $('addBox').onclick=()=>{
-  s.stock+=s.pack; save(); render();
+  s.stock+=s.pack; save(); render(); pop();
 };
 $('save').onclick=()=>{
   s.stock=Math.max(0,+$('stock').value||0);
