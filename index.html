@@ -36,7 +36,8 @@ button:active{transform:scale(.97)}
 .tile{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 24px #4b32a01a}
 .tile small{color:var(--muted);display:block;margin-bottom:6px}
 .tile b{font-size:34px}
-.runout{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:16px;color:var(--muted);box-shadow:0 6px 24px #4b32a01a}
+.runout{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:16px;color:var(--muted);line-height:1.5;box-shadow:0 6px 24px #4b32a01a}
+.box{width:100%;padding:16px;border-radius:18px;margin-bottom:16px;font-weight:700;color:var(--p);background:var(--card);border:2px dashed var(--p)}
 .alert{display:none;background:var(--warn);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:16px;font-weight:700}
 .alert.show{display:block}
 h3{margin:0 0 12px;font-size:17px}
@@ -54,7 +55,7 @@ details summary::after{content:' ▾';color:var(--muted)}
 <header><div class='wrap'><h1>💊 Мои таблетки</h1><p id='date'></p></div></header>
 <div class='wrap'>
   <div class='card hero'>
-    <div class='ring' id='ring'><div><b id='taken'>0/1</b><span>сегодня</span></div></div>
+    <div class='ring' id='ring'><div><b id='taken'>0/4</b><span>таблеток сегодня</span></div></div>
     <div id='status'></div>
     <button class='take' id='takeBtn'>Выпила</button>
     <button class='link' id='undoBtn'>Отменить отметку</button>
@@ -66,14 +67,19 @@ details summary::after{content:' ▾';color:var(--muted)}
   </div>
   <div class='runout' id='runout'></div>
   <div class='alert' id='alert'>⚠️ Пора в аптеку!</div>
+  <button class='box' id='addBox'>+ Добавить коробку</button>
 
   <div class='card'>
     <details>
       <summary>Настройки</summary>
-      <label>Таблеток в упаковке сейчас</label>
+      <label>Таблеток всего сейчас</label>
       <input type='number' id='stock' min='0' inputmode='numeric'>
       <label>Таблеток в день</label>
       <input type='number' id='perDay' min='1' inputmode='numeric'>
+      <label>Дозировка одной таблетки, мг</label>
+      <input type='number' id='mg' min='1' inputmode='numeric'>
+      <label>Таблеток в коробке</label>
+      <input type='number' id='pack' min='1' inputmode='numeric'>
       <label>Напомнить за (дней до конца)</label>
       <input type='number' id='warnDays' min='1' inputmode='numeric'>
       <button class='save' id='save'>Сохранить</button>
@@ -90,44 +96,56 @@ details summary::after{content:' ▾';color:var(--muted)}
 const KEY='pills-v1';
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString('sv');
-let s=Object.assign({stock:30,perDay:1,warnDays:5,log:{}},JSON.parse(localStorage.getItem(KEY)||'{}'));
+let s=Object.assign({stock:30,perDay:4,mg:75,pack:30,warnDays:3,log:{}},JSON.parse(localStorage.getItem(KEY)||'{}'));
 const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
 
 function render(){
   const taken=s.log[today()]||0;
-  const done=taken>=s.perDay;
+  const rem=Math.max(0,s.perDay-taken);
+  const done=rem===0;
   const pct=Math.min(100,taken/s.perDay*100);
   $('ring').style.setProperty('--pct',pct);
   $('ring').style.setProperty('--c',done?'var(--ok)':'var(--p)');
   $('taken').textContent=taken+'/'+s.perDay;
   $('status').textContent=done?'Сегодня всё выпито ✅':'Ещё не выпито ⏳';
-  $('takeBtn').textContent=done?'Выпито ✓':'Выпила';
+  $('takeBtn').textContent=done?'Выпито ✓ ('+(s.perDay*s.mg)+' мг)':'Выпила '+rem+' табл. ('+(rem*s.mg)+' мг)';
   $('takeBtn').classList.toggle('done',done);
+  $('addBox').textContent='+ Добавить коробку ('+s.pack+' табл.)';
   $('left').textContent=s.stock;
   const days=Math.floor(s.stock/s.perDay);
   $('days').textContent=days;
   const end=new Date(); end.setDate(end.getDate()+days);
-  $('runout').textContent='Таблетки закончатся примерно '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+  const boxes=(s.stock/s.pack).toFixed(1).replace('.',',');
+  $('runout').innerHTML='Коробок: '+boxes+' (по '+s.pack+' табл.)<br>Таблетки закончатся примерно '+end.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
   $('alert').classList.toggle('show',days<=s.warnDays);
   $('date').textContent=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
   $('stock').value=s.stock;
   $('perDay').value=s.perDay;
+  $('mg').value=s.mg;
+  $('pack').value=s.pack;
   $('warnDays').value=s.warnDays;
   const dates=Object.keys(s.log).sort().reverse().slice(0,14);
-  $('history').innerHTML=dates.map(d=>'<div class="chip">'+d.slice(5).split('-').reverse().join('.')+' <i>'+s.log[d]+'×</i></div>').join('')||'<span class="chip">Пока пусто</span>';
+  $('history').innerHTML=dates.map(d=>'<div class="chip">'+d.slice(5).split('-').reverse().join('.')+' <i>'+s.log[d]+' табл.</i></div>').join('')||'<span class="chip">Пока пусто</span>';
 }
 $('takeBtn').onclick=()=>{
-  if((s.log[today()]||0)>=s.perDay) return;
-  if(s.stock<=0) return alert('Таблетки закончились!');
-  s.log[today()]=(s.log[today()]||0)+1; s.stock--; save(); render();
+  const rem=s.perDay-(s.log[today()]||0);
+  if(rem<=0) return;
+  if(s.stock<rem) return alert('Не хватает таблеток: осталось '+s.stock+'. Добавьте коробку.');
+  s.log[today()]=(s.log[today()]||0)+rem; s.stock-=rem; save(); render();
   if(navigator.vibrate) navigator.vibrate(30);
 };
 $('undoBtn').onclick=()=>{
-  if(s.log[today()]>0){s.log[today()]--; s.stock++; save(); render();}
+  const t=s.log[today()]||0;
+  if(t>0){s.stock+=t; delete s.log[today()]; save(); render();}
+};
+$('addBox').onclick=()=>{
+  s.stock+=s.pack; save(); render();
 };
 $('save').onclick=()=>{
   s.stock=Math.max(0,+$('stock').value||0);
   s.perDay=Math.max(1,+$('perDay').value||1);
+  s.mg=Math.max(1,+$('mg').value||1);
+  s.pack=Math.max(1,+$('pack').value||1);
   s.warnDays=Math.max(1,+$('warnDays').value||1);
   save(); render();
 };
